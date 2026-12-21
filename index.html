@@ -121,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 </div>
 <div class="row" style="margin-bottom:10px"><h2 class="sec" style="flex:1;margin:0">Kịch bản của bạn</h2><button id="bNew" style="flex:none">＋ Kịch bản mới</button></div>
 <div class="list" id="list"></div>
-<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.1.0</p>
+<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.1.1<br><button id="bDonate" style="margin-top:8px">☕ Ủng hộ tác giả</button></p>
 </div>
 </section>
 
@@ -184,7 +184,12 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <ul><li>Kịch bản lưu ngay trong điện thoại, không cần mạng. Xóa dữ liệu trình duyệt sẽ mất, nên giữ bản gốc ở Zalo/ghi chú.</li>
 <li>Máy yếu quay 1080p bị giật thì chọn 720p.</li></ul>
 <h3>Tác giả</h3>
-<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.1.0 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
+<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.1.1 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
+<h3 id="donate">☕ Ủng hộ tác giả</h3>
+<div class="note">Nếu thấy app hữu ích, bạn có thể ủng hộ tác giả để có thêm nhiều công cụ miễn phí:<br>
+Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122123</b> <button id="dCopy" style="min-height:36px;padding:4px 12px;margin-left:6px">Sao chép</button><br>Chủ tài khoản: <b>HÀ CÔNG THUẬN</b>
+<div id="dQr" style="background:#fff;padding:10px;border-radius:12px;width:max-content;margin:12px auto 4px"></div>
+<p style="text-align:center;margin:0;font-size:13px;color:var(--mute)">Mở app ngân hàng → Quét mã QR để chuyển khoản</p></div>
 </div>
 </section>
 
@@ -320,7 +325,18 @@ $('pickNew').onclick=()=>{sheet('sPick',false);openEdit(null,pendMode)};
 $('pickClose').onclick=()=>sheet('sPick',false);
 $('goCam').onclick=()=>pick('cam');$('goRead').onclick=()=>pick('read');
 $('bNew').onclick=()=>openEdit(null,null);
-$('bHelp').onclick=()=>show('help');$('hBack').onclick=()=>show('home');
+/* ủng hộ tác giả: mã VietQR (chuẩn EMVCo/NAPAS) */
+function crc16(t){let c=0xFFFF;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+function vietQR(bin,acc,note){const mai=tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',acc))+tlv('02','QRIBFTTA');
+  let p=tlv('00','01')+tlv('01','11')+tlv('38',mai)+tlv('53','704')+tlv('58','VN')+(note?tlv('62',tlv('08',note)):'')+'6304';return p+crc16(p)}
+window.__vietQR=vietQR;
+async function showHelp(toDonate){show('help');
+  if(!$('dQr').childElementCount){try{await loadJS(QRJS);new QRCode($('dQr'),{text:vietQR('970422','1231122123','Ung ho NAOTECH'),width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('dQr').style.display='none'}}
+  if(toDonate)$('donate').scrollIntoView({behavior:'smooth'})}
+$('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText('1231122123');toast('Đã sao chép số tài khoản')}catch(e){toast('Số tài khoản: 1231122123',4000)}};
+$('bDonate').onclick=()=>showHelp(true);
+$('bHelp').onclick=()=>showHelp(false);$('hBack').onclick=()=>show('home');
 
 /* ===== SOẠN ===== */
 function openEdit(id,mode){cur=id?scripts.find(s=>s.id===id):null;$('eTitle').value=cur?cur.title:'';$('eText').value=cur?cur.text:'';cnt();
