@@ -77,10 +77,17 @@ body.camon #main{background:var(--red);color:#fff}
 #side button{background:rgba(18,48,61,.9);min-width:52px;font-size:20px}
 #recTime{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--red);border-radius:12px;padding:4px 12px;font-size:15px;font-weight:700;display:none;z-index:3}
 #count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:30vmin;font-weight:800;background:rgba(0,0,0,.45);pointer-events:none;z-index:4}
+#grip{position:absolute;left:50%;transform:translateX(-50%);top:min(calc(var(--boxh,40%) + 2px),calc(100% - 180px));display:none;width:140px;height:30px;align-items:center;justify-content:center;touch-action:none;cursor:ns-resize;z-index:3}
+#grip b{display:block;width:64px;height:8px;border-radius:4px;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+body.camon #grip{display:flex}
 #rotHint{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:12px;font-size:14px;display:none;white-space:nowrap}
 /* ===== bảng trượt ===== */
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:var(--bg);border-top:3px solid var(--acc);border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:none;z-index:6;max-width:720px;margin:0 auto}
 .sheet.on{display:block}
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:5;display:none}
+#side button,#topbar .lab{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;gap:2px}#side button small,#topbar .lab small{font-size:11px}
+#filters{position:absolute;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));display:none;gap:8px;overflow-x:auto;padding:6px 12px;scroll-snap-type:x mandatory}
+#filters.on{display:flex}#filters button{flex:none;scroll-snap-align:start;background:rgba(0,0,0,.6);border:2px solid transparent;font-size:14px;min-height:44px}#filters button.sel{border-color:var(--acc);color:var(--acc);font-weight:700}
 .sheet h2{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
 input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 .tabs{display:flex;gap:6px;margin:4px 0 6px;position:sticky;top:-14px;background:var(--bg);padding:6px 0}
@@ -113,15 +120,16 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 
 <!-- TRANG CHỦ -->
 <section id="home" class="screen on">
-<header><h1>Máy Nhắc Chữ Quay Video<small>NAOTECH · miễn phí cho học viên</small></h1><button id="bHelp" aria-label="Hướng dẫn">❔</button></header>
+<header><h1>Máy Nhắc Chữ Quay Video<small>NAOTECH · miễn phí cho học viên</small></h1><button id="bCafe" aria-label="Ủng hộ tác giả">☕</button><button id="bHelp" aria-label="Hướng dẫn">❔</button></header>
 <div class="body">
 <div class="hero">
 <button class="cam" id="goCam"><i>●</i><div>Quay video có nhắc chữ<span>Dọc, ngang hoặc vuông · chữ chạy gần camera</span></div></button>
 <button class="read" id="goRead"><i>📖</i><div>Chỉ đọc nhắc chữ<span>Thuyết trình, livestream, đọc trước gương</span></div></button>
 </div>
+<button id="bInstall" style="display:none;width:100%;margin:-8px 0 20px;background:#1f5f74;font-weight:700;font-size:17px;min-height:60px">📲 Thêm vào màn hình chính<br><small style="font-weight:400;font-size:13px;opacity:.9">Mở như app, không còn thanh địa chỉ khi quay</small></button>
 <div class="row" style="margin-bottom:10px"><h2 class="sec" style="flex:1;margin:0">Kịch bản của bạn</h2><button id="bNew" style="flex:none">＋ Kịch bản mới</button></div>
 <div class="list" id="list"></div>
-<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.1.1<br><button id="bDonate" style="margin-top:8px">☕ Ủng hộ tác giả</button></p>
+<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.3.0<br><button id="bDonate" style="margin-top:8px">☕ Ủng hộ tác giả</button></p>
 </div>
 </section>
 
@@ -140,14 +148,16 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <section id="prompt" class="screen">
 <div id="camLayer"><div id="frame"><video id="cam" playsinline muted autoplay></video></div></div>
 <div id="stageWrap"><div id="stage"><div id="txt"></div><div id="guide"></div></div></div>
-<div id="topbar" class="ui"><button id="pExit" aria-label="Thoát">✕</button><span id="pill"></span><button id="pTop" aria-label="Về đầu bài">⤒</button></div>
+<div id="grip" class="ui" aria-label="Kéo để đổi chiều cao khung chữ" title="Kéo để đổi chiều cao khung chữ"><b></b></div>
+<div id="topbar" class="ui"><button id="pExit" aria-label="Thoát">✕</button><span id="pill"></span><span style="display:flex;gap:8px;pointer-events:auto"><button id="pFlip" class="lab" aria-label="Đổi camera trước sau">🔄<small>Đổi camera</small></button><button id="pTop" aria-label="Về đầu bài">⤒</button></span></div>
+<div id="filters" class="ui" role="listbox" aria-label="Bộ lọc video"></div>
 <div id="recTime">● 00:00</div>
 <div id="count"></div>
 <div id="rotHint">↻ Xoay ngang điện thoại để quay khung ngang</div>
 <div id="bottom">
 <div id="spd" class="ui"><label for="pSpeed">Tốc độ chữ <b id="pSpeedV"></b><input type="range" id="pSpeed" min="1" max="20" step="1"></label><label for="pZoom" id="zoomBox">Thu phóng <b id="pZoomV">1.0x</b><input type="range" id="pZoom" min="1" max="3" step="0.1" value="1"></label></div>
 <button id="main" aria-label="Bắt đầu">▶</button>
-<div id="side" class="ui"><button id="pFlip" aria-label="Đổi camera trước sau">⟲</button><button id="pSet" aria-label="Cài đặt">⚙</button></div>
+<div id="side" class="ui"><button id="pFilter" aria-label="Bộ lọc">🎨<small>Bộ lọc</small></button><button id="pSet" aria-label="Cài đặt">⚙<small>Cài đặt</small></button></div>
 </div>
 </section>
 
@@ -157,14 +167,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <div class="body help">
 <h3>1. Cài app lên màn hình điện thoại</h3>
 <ul><li><b>Android (Chrome):</b> bấm ⋮ góc trên → <b>Thêm vào màn hình chính</b>.</li>
-<li><b>iPhone (Safari):</b> bấm nút Chia sẻ ⬆ → <b>Thêm vào MH chính</b>.</li></ul>
+<li><b>iPhone (Safari):</b> bấm nút Chia sẻ ⬆ → <b>Thêm vào MH chính</b>.</li>
+<li>Hoặc bấm nút to <b>📲 Thêm vào màn hình chính</b> trên trang chủ, app hướng dẫn từng bước cho đúng loại máy.</li>
+<li><b>Ẩn thanh địa chỉ khi quay:</b> Android tự chuyển toàn màn hình khi vào màn quay. iPhone chỉ ẩn được khi mở app từ biểu tượng đã cài trên màn hình chính.</li></ul>
 <h3>2. Quay video có nhắc chữ</h3>
 <ul><li>Ở trang chủ bấm <b>● Quay video có nhắc chữ</b> → chọn kịch bản (hoặc dán kịch bản mới).</li>
 <li>Lần đầu điện thoại hỏi quyền Camera và Micro: bấm <b>Cho phép</b>.</li>
 <li>Bấm <b>⚙ → thẻ Video</b> để chọn <b>khung Dọc 9:16</b> (TikTok, Reels), <b>Ngang 16:9</b> (YouTube, Facebook) hoặc <b>Vuông 1:1</b>; chất lượng 720p/1080p; hẹn giờ tự dừng. Khung viền trắng trên màn hình chính là khung của video.</li>
-<li>Bấm <b>nút tròn đỏ</b> để quay: đếm 3‑2‑1 rồi chữ tự chạy. Bấm lại để dừng, xem lại rồi <b>💾 Lưu</b> hoặc <b>📤 Gửi</b>.</li>
+<li>Bấm <b>nút tròn đỏ</b> để quay: đếm 3‑2‑1 rồi chữ tự chạy. Bấm lại để dừng, xem lại rồi <b>💾 Tải video về máy</b> hoặc <b>📤 Gửi Zalo</b>. Video chỉ nằm trên điện thoại của bạn, không đưa lên mạng.</li>
 <li>Chữ chỉ hiện để bạn đọc, <b>không bị in vào video</b>. Đọc dòng ngay vạch vàng để mắt luôn gần camera.</li>
-<li>Nút <b>⟲</b>: đổi camera trước/sau. Quay khung ngang thì xoay ngang điện thoại.</li>
+<li>Nút <b>🔄 Đổi camera</b> (góc trên): đổi camera trước/sau. Nút <b>🎨 Bộ lọc</b>: chọn Sáng da, Ấm, Lạnh, Rực rỡ, Trắng đen, Cổ điển (bộ lọc có trong video quay ra). Quay khung ngang thì xoay ngang điện thoại.</li>
+<li><b>Thanh trắng ở mép dưới khung chữ:</b> kéo lên/xuống để đổi chiều cao khung chữ, kéo hết xuống là chữ phủ kín màn hình.</li>
 <li>Thanh <b>Thu phóng</b> ở góc dưới: kéo về 1.0x để thấy rộng nhất, kéo lên để zoom sát.</li></ul>
 <h3>3. Chỉ đọc nhắc chữ</h3>
 <ul><li>Bấm <b>📖 Chỉ đọc nhắc chữ</b> → chọn kịch bản → bấm nút <b>▶</b> to ở giữa.</li>
@@ -184,12 +197,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <ul><li>Kịch bản lưu ngay trong điện thoại, không cần mạng. Xóa dữ liệu trình duyệt sẽ mất, nên giữ bản gốc ở Zalo/ghi chú.</li>
 <li>Máy yếu quay 1080p bị giật thì chọn 720p.</li></ul>
 <h3>Tác giả</h3>
-<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.1.1 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
+<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.3.0 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
 <h3 id="donate">☕ Ủng hộ tác giả</h3>
-<div class="note">Nếu thấy app hữu ích, bạn có thể ủng hộ tác giả để có thêm nhiều công cụ miễn phí:<br>
-Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122123</b> <button id="dCopy" style="min-height:36px;padding:4px 12px;margin-left:6px">Sao chép</button><br>Chủ tài khoản: <b>HÀ CÔNG THUẬN</b>
-<div id="dQr" style="background:#fff;padding:10px;border-radius:12px;width:max-content;margin:12px auto 4px"></div>
-<p style="text-align:center;margin:0;font-size:13px;color:var(--mute)">Mở app ngân hàng → Quét mã QR để chuyển khoản</p></div>
+<p><button id="hDonate">☕ Mở thông tin ủng hộ (số tài khoản, mã QR)</button></p>
 </div>
 </section>
 
@@ -215,7 +225,7 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 
 <!-- CÀI ĐẶT -->
 <div class="sheet" id="sSet" role="dialog" aria-label="Cài đặt">
-<h2>Cài đặt <button id="sClose" aria-label="Đóng">✕</button></h2>
+<h2>Cài đặt <span style="display:flex;gap:8px"><button id="sCafe" aria-label="Ủng hộ tác giả">☕ Ủng hộ</button><button id="sClose" aria-label="Đóng">✕</button></span></h2>
 <div class="tabs" role="tablist"><button data-tab="tChu" class="sel">Chữ</button><button data-tab="tVid">Video</button><button data-tab="tAdv">Nâng cao</button></div>
 <div class="pane on" id="tChu">
 <label for="oSize">Cỡ chữ: <b id="vSize"></b></label><input type="range" id="oSize" min="20" max="120" step="2">
@@ -229,7 +239,7 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 <label for="oBoxT">Độ trong suốt nền chữ khi quay: <b id="vBoxT"></b></label><input type="range" id="oBoxT" min="0" max="100" step="5">
 <p style="margin:0;color:var(--mute);font-size:13px">0% = nền đặc · 100% = trong suốt hẳn, chỉ còn chữ (chữ tự có viền bóng cho dễ đọc)</p>
 <label for="oBoxC">Màu nền khung chữ khi quay</label><input type="color" id="oBoxC" style="width:100%;height:48px;border:0;background:none">
-<label for="oBoxH">Chiều cao khung chữ khi quay: <b id="vBoxH"></b></label><input type="range" id="oBoxH" min="20" max="100" step="5">
+<label for="oBoxH">Chiều cao khung chữ khi quay: <b id="vBoxH"></b> (100% = kín màn hình)</label><input type="range" id="oBoxH" min="20" max="100" step="5">
 </div>
 <div class="pane" id="tVid">
 <label>Khung hình video</label><div class="seg" data-k="ratio"><button data-v="9:16">▯ Dọc 9:16<br><small>TikTok, Reels</small></button><button data-v="16:9">▭ Ngang 16:9<br><small>YouTube, Facebook</small></button><button data-v="1:1">□ Vuông 1:1</button></div>
@@ -249,6 +259,20 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 </div>
 </div>
 
+<div class="sheet" id="sInstall" role="dialog" aria-label="Thêm vào màn hình chính">
+<h2>📲 Thêm vào màn hình chính <button id="iClose" aria-label="Đóng">✕</button></h2>
+<div id="iBody"></div>
+</div>
+
+<!-- ỦNG HỘ TÁC GIẢ -->
+<div class="sheet" id="sDonate" role="dialog" aria-label="Ủng hộ tác giả">
+<h2>☕ Ủng hộ tác giả <button id="dClose" aria-label="Đóng">✕</button></h2>
+<div class="note">Nếu thấy ứng dụng hữu ích, mời bạn donate cho tác giả để có thêm động lực cống hiến 💛<br>
+Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122123</b> <button id="dCopy" style="min-height:36px;padding:4px 12px;margin-left:6px">Sao chép</button><br>Chủ tài khoản: <b>HÀ CÔNG THUẬN</b>
+<div id="dQr" style="background:#fff;padding:10px;border-radius:12px;width:max-content;margin:12px auto 4px"></div>
+<p style="text-align:center;margin:0;font-size:13px;color:var(--mute)">Mở app ngân hàng → Quét mã QR để chuyển khoản</p></div>
+</div>
+
 <!-- KẾT NỐI REMOTE -->
 <div class="sheet" id="sRemote" role="dialog" aria-label="Điều khiển từ xa">
 <h2>Điều khiển từ xa <button id="rClose" aria-label="Đóng">✕</button></h2>
@@ -263,7 +287,8 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 <div class="sheet" id="sVideo" role="dialog" aria-label="Xem lại video">
 <h2>Video vừa quay <button id="vClose" aria-label="Đóng">✕</button></h2>
 <video id="vPrev" playsinline controls style="width:100%;max-height:55vh;background:#000;border-radius:12px"></video>
-<div class="row" style="margin-top:12px"><button class="pri" id="vSave">💾 Lưu video</button><button id="vShare">📤 Gửi / Chia sẻ</button></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="vSave">💾 Tải video về máy</button><button id="vShare">📤 Gửi Zalo / Chia sẻ</button></div>
+<p style="margin:8px 0 0;font-size:13px;color:var(--mute);text-align:center">Video chỉ lưu trên điện thoại của bạn, không đưa lên mạng.</p>
 <p class="foot" id="vInfo"></p>
 </div>
 
@@ -274,6 +299,7 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 <div class="row"><button id="inSkip">Bỏ qua</button><button class="pri" id="inNext">Tiếp</button></div>
 </div>
 
+<div id="backdrop"></div>
 <div class="toast" id="toast"></div>
 <canvas id="cv" style="display:none"></canvas>
 
@@ -281,17 +307,20 @@ Ngân hàng: <b>MB (Quân Đội)</b><br>Số tài khoản: <b id="dStk">1231122
 {
 const $=i=>document.getElementById(i);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={speed:6,size:44,lh:1.5,margin:6,guideY:30,count:3,color:'#ffffff',bg:'#000000',mirror:false,flipV:false,guide:true,boxH:40,ratio:'9:16',q:1080,facing:'user',limit:0,voice:false,mirrorRec:false,boxT:45,boxC:'#000000',fit:'cover',zoom:1};
+const DEF={speed:6,size:44,lh:1.5,margin:6,guideY:30,count:3,color:'#ffffff',bg:'#000000',mirror:false,flipV:false,guide:true,boxH:40,ratio:'9:16',q:1080,facing:'user',limit:0,voice:false,mirrorRec:false,boxT:45,boxC:'#000000',fit:'cover',zoom:1,filter:'goc'};
 const S0=LS.get('mnc_set',{});if(S0.boxA!==undefined&&S0.boxT===undefined)S0.boxT=100-S0.boxA;delete S0.boxA;
 let S=Object.assign({},DEF,S0);
 const saveS=()=>LS.set('mnc_set',S);
+const FIL={goc:['Gốc','none'],sang:['Sáng da','brightness(1.1) contrast(0.95) saturate(1.05)'],am:['Ấm','sepia(0.22) saturate(1.2) brightness(1.03)'],lanh:['Lạnh','hue-rotate(-10deg) saturate(0.95) brightness(1.04)'],ruc:['Rực rỡ','saturate(1.45) contrast(1.08)'],mono:['Trắng đen','grayscale(1) contrast(1.1)'],codien:['Cổ điển','sepia(0.55) contrast(0.95) brightness(1.02)']};
+const canFilter=(()=>{try{const c=document.createElement('canvas').getContext('2d');c.filter='blur(1px)';return c.filter==='blur(1px)'}catch(e){return false}})();
+const filCss=()=>canFilter?(FIL[S.filter]||FIL.goc)[1]:'none';
 let scripts=LS.get('mnc_scripts',null);
 if(!scripts){scripts=[{id:'mau',title:'Kịch bản mẫu – thử ngay',text:'Xin chào các bạn!\nHôm nay mình sẽ chia sẻ ba bí quyết giúp bạn nói trước ống kính tự tin hơn.\nThứ nhất, hãy viết kịch bản ngắn gọn, mỗi câu một ý.\nThứ hai, nhìn thẳng vào camera và mỉm cười.\nThứ ba, đọc chậm rãi, ngắt nghỉ đúng chỗ.\nNếu thấy hữu ích, hãy theo dõi kênh để xem thêm nhiều video nhé. Cảm ơn các bạn!',t:Date.now()}];LS.set('mnc_scripts',scripts)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=w=>w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
 function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2500)}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
-function sheet(id,on){$(id).classList.toggle('on',on);if(!on&&id==='sSet')uiShow()}
+function sheet(id,on){$(id).classList.toggle('on',on);$('backdrop').style.display=anySheet()?'block':'none';if(!on)uiShow()}
 const anySheet=()=>!!document.querySelector('.sheet.on');
 const inPrompt=()=>$('prompt').classList.contains('on');
 
@@ -331,11 +360,12 @@ const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
 function vietQR(bin,acc,note){const mai=tlv('00','A000000727')+tlv('01',tlv('00',bin)+tlv('01',acc))+tlv('02','QRIBFTTA');
   let p=tlv('00','01')+tlv('01','11')+tlv('38',mai)+tlv('53','704')+tlv('58','VN')+(note?tlv('62',tlv('08',note)):'')+'6304';return p+crc16(p)}
 window.__vietQR=vietQR;
-async function showHelp(toDonate){show('help');
-  if(!$('dQr').childElementCount){try{await loadJS(QRJS);new QRCode($('dQr'),{text:vietQR('970422','1231122123','Ung ho NAOTECH'),width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('dQr').style.display='none'}}
-  if(toDonate)$('donate').scrollIntoView({behavior:'smooth'})}
+async function openDonate(){document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));sheet('sDonate',true);
+  if(!$('dQr').childElementCount){try{await loadJS(QRJS);new QRCode($('dQr'),{text:vietQR('970422','1231122123','Ung ho NAOTECH'),width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('dQr').style.display='none'}}}
+function showHelp(){show('help')}
+$('dClose').onclick=()=>sheet('sDonate',false);$('bCafe').onclick=openDonate;$('sCafe').onclick=openDonate;$('hDonate').onclick=openDonate;
 $('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText('1231122123');toast('Đã sao chép số tài khoản')}catch(e){toast('Số tài khoản: 1231122123',4000)}};
-$('bDonate').onclick=()=>showHelp(true);
+$('bDonate').onclick=openDonate;
 $('bHelp').onclick=()=>showHelp(false);$('hBack').onclick=()=>show('home');
 
 /* ===== SOẠN ===== */
@@ -410,16 +440,40 @@ function nudge(dir){pos+=dir*fsz()*S.lh*2;target=pos;draw();syncVoiceIdx()}
 function speed(d,abs){S.speed=Math.min(20,Math.max(1,abs?d:S.speed+d));saveS();$('pSpeed').value=S.speed;$('pSpeedV').textContent=S.speed;if(!abs)toast('Tốc độ chữ: '+S.speed,900);remoteState()}
 function size(d){const r=pos/Math.max(1,txt.scrollHeight);S.size=Math.min(120,Math.max(20,S.size+d));saveS();applySet();pos=r*txt.scrollHeight;draw();target=pos;if(mode()==='voice')syncVoiceIdx()}
 function toTop(){pos=0;target=0;wi=0;spans.forEach(s=>s.classList.remove('read','cur'));draw()}
+/* ẩn thanh địa chỉ: toàn màn hình (Android/Chrome); iPhone cần cài app lên màn hình chính */
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function enterFS(){try{if(!standalone()&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}}
+function exitFS(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').style.display=''});
+addEventListener('appinstalled',()=>{$('bInstall').style.display='none';toast('Đã cài app. Mở bằng biểu tượng “Nhắc Chữ” để không còn thanh địa chỉ.',5000)});
+
+$('bInstall').onclick=async()=>{
+  if(instEv){instEv.prompt();let r=null;try{r=await instEv.userChoice}catch(e){}instEv=null;if(r&&r.outcome==='accepted')$('bInstall').style.display='none';return}
+  const ua=navigator.userAgent,ios=isIOS,inApp=/Zalo|FBAN|FBAV|Instagram|Line\//i.test(ua);
+  $('iBody').innerHTML=inApp?'<div class="note">Bạn đang mở link trong <b>Zalo/Facebook</b>. Bấm nút <b>⋯</b> góc trên → <b>Mở bằng trình duyệt</b> (Chrome hoặc Safari), rồi bấm lại nút này.</div>'
+   :ios?'<ol style="line-height:1.9;padding-left:20px"><li>Bấm nút <b>Chia sẻ</b> <span style="font-size:20px">⬆</span> ở thanh dưới cùng của Safari.</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b>Thêm</b> góc trên bên phải.</li><li>Mở app bằng biểu tượng <b>Nhắc Chữ</b> vừa xuất hiện trên màn hình.</li></ol><div class="note">Phải mở bằng <b>Safari</b>. Nếu đang ở Chrome trên iPhone, bấm nút Chia sẻ ⬆ trên thanh địa chỉ cũng có mục này.</div>'
+   :'<ol style="line-height:1.9;padding-left:20px"><li>Bấm dấu <b>⋮</b> ở góc trên bên phải Chrome.</li><li>Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>).</li><li>Bấm <b>Thêm</b> / <b>Cài đặt</b>.</li><li>Mở app bằng biểu tượng <b>Nhắc Chữ</b> trên màn hình.</li></ol>';
+  sheet('sInstall',true)};
+$('iClose').onclick=()=>sheet('sInstall',false);
+if(!standalone())$('bInstall').style.display='';
 function startPrompt(withCam){
+  enterFS();
+  if(isIOS&&!standalone()&&!LS.get('mnc_iosTip',0)){LS.set('mnc_iosTip',1);setTimeout(()=>toast('Mẹo iPhone: bấm “📲 Thêm vào màn hình chính” ở trang chủ để ẩn thanh địa chỉ khi quay.',6000),1500)}
   epoch++;buildText();pos=0;target=0;wi=0;playing=false;camMode=!!withCam;
-  document.body.classList.toggle('camon',camMode);$('pFlip').style.display=camMode?'':'none';
+  document.body.classList.toggle('camon',camMode);$('pFlip').style.display=camMode?'':'none';$('pFilter').style.display=camMode&&canFilter?'':'none';$('filters').classList.remove('on');
   show('prompt');mainBtn();uiShow();
   requestAnimationFrame(()=>{applySet();toTop()});
   if(!raf)raf=requestAnimationFrame(loop);
   if(camMode)camOn();
 }
-async function exitPrompt(){epoch++;cancelCountdown();if(recOn)await recStop();await setPlay(false,true);camOff();camMode=false;document.body.classList.remove('camon','hideui');keepAwake(false);sheet('sSet',false);renderList();show('home')}
+async function exitPrompt(){epoch++;exitFS();cancelCountdown();if(recOn)await recStop();await setPlay(false,true);camOff();camMode=false;document.body.classList.remove('camon','hideui');keepAwake(false);sheet('sSet',false);renderList();show('home')}
 
+/* kéo thanh dưới khung chữ để đổi chiều cao (20% → 100% = kín màn hình) */
+{let gd=false,y0=0,h0=0;const g=$('grip');
+g.addEventListener('pointerdown',e=>{gd=true;y0=e.clientY;h0=S.boxH;g.setPointerCapture(e.pointerId);e.stopPropagation();clearTimeout(hideT)});
+g.addEventListener('pointermove',e=>{if(!gd)return;const r=$('prompt').getBoundingClientRect();S.boxH=Math.min(100,Math.max(20,Math.round(h0+(e.clientY-y0)/r.height*100)));applySet();$('pill').textContent='Khung chữ '+S.boxH+'%'+(S.boxH>=100?' (kín màn hình)':'')});
+const end=()=>{if(!gd)return;gd=false;saveS();pill();uiShow()};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)}
 /* chạm & vuốt */
 let pd=null;
 let tapHidden=false;
@@ -432,11 +486,19 @@ $('camLayer').addEventListener('pointerdown',()=>uiShow());
 new ResizeObserver(()=>{if(inPrompt()){fitFrame();layout()}}).observe(stage);
 addEventListener('resize',()=>{if(inPrompt())applySet()});
 
-$('main').onclick=()=>{uiShow();if(camMode)recToggle();else setPlay(!playing)};
+$('main').onclick=()=>{uiShow();enterFS();if(camMode)recToggle();else setPlay(!playing)};
 $('pSpeed').addEventListener('input',e=>{speed(+e.target.value,true);uiShow()});
 $('pTop').onclick=toTop;$('pExit').onclick=exitPrompt;
 $('pSet').onclick=()=>{fillSet();sheet('sSet',true);clearTimeout(hideT);document.body.classList.remove('hideui')};
 $('sClose').onclick=()=>sheet('sSet',false);
+/* bộ lọc video */
+if(!canFilter)$('pFilter').style.display='none';
+function renderFilters(){$('filters').innerHTML=Object.entries(FIL).map(([k,[n]])=>`<button data-f="${k}" class="${S.filter===k?'sel':''}">${n}</button>`).join('')}
+$('pFilter').onclick=()=>{renderFilters();$('filters').classList.toggle('on');uiShow()};
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.filter=b.dataset.f;saveS();renderFilters();camView();uiShow()});
+/* chạm ra ngoài bảng: chỉ đóng bảng */
+$('backdrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
+$('backdrop').addEventListener('click',e=>{e.stopPropagation();if($('sVideo').classList.contains('on')){toast('Bấm ✕ để đóng (nhớ tải video về trước).',2500);return}$('vPrev').pause();document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));$('backdrop').style.display='none';uiShow()});
 $('pFlip').onclick=async()=>{if(recOn||starting||camBusy)return;S.facing=S.facing==='user'?'environment':'user';S.zoom=1;saveS();camOff(true);await camOn();toast(S.facing==='user'?'Camera trước':'Camera sau',1200)};
 
 /* phím bluetooth */
@@ -534,7 +596,7 @@ function pickMime(){const l=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4
 /* thu phóng: zoom thật của camera nếu máy hỗ trợ, không thì zoom bằng cắt hình */
 let hwZoom=null;
 const dz=()=>hwZoom?1:Math.max(1,S.zoom);
-function camView(){const v=$('cam');if(!v)return;v.classList.toggle('fit',S.fit==='contain');v.style.transform=`${S.facing==='user'?'scaleX(-1) ':''}scale(${dz()})`;$('pZoomV').textContent=(+S.zoom).toFixed(1)+'x'}
+function camView(){const v=$('cam');if(!v)return;v.style.filter=filCss();v.classList.toggle('fit',S.fit==='contain');v.style.transform=`${S.facing==='user'?'scaleX(-1) ':''}scale(${dz()})`;$('pZoomV').textContent=(+S.zoom).toFixed(1)+'x'}
 function setupZoom(){hwZoom=null;const z=$('pZoom');let lo=1,hi=3,st=0.1;
   try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};if(c.zoom&&c.zoom.max>c.zoom.min){hwZoom=t;lo=c.zoom.min;hi=Math.min(c.zoom.max,8);st=c.zoom.step||0.1}}catch(e){}
   z.min=lo;z.max=hi;z.step=st;S.zoom=Math.min(hi,Math.max(lo,S.zoom));z.value=S.zoom;applyZoom()}
@@ -543,7 +605,8 @@ $('pZoom').addEventListener('input',e=>{S.zoom=+e.target.value;saveS();applyZoom
 function startDraw(){
   const cv=$('cv'),[W,H]=outDims();cv.width=W;cv.height=H;const ctx=cv.getContext('2d'),v=$('cam');
   if(S.mirrorRec&&S.facing==='user')ctx.setTransform(-1,0,0,1,W,0);
-  const step=()=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const z=dz();
+  if(canFilter)ctx.filter=filCss();
+  const step=()=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const z=dz();if(canFilter)ctx.filter=filCss();
     if(S.fit==='contain'){const s=Math.min(W/vw,H/vh)*z;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const dw=vw*s,dh=vh*s;ctx.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh)}
     else{const s=Math.max(W/vw,H/vh)*z,sw=W/s,sh=H/s;ctx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H)}};
   step();drawH=setInterval(step,1000/30);
@@ -589,7 +652,9 @@ function recStop(){return new Promise(res=>{
 })}
 function recToggle(){if(!inPrompt()||!camMode)return;recOn?recStop():recStart()}
 $('vClose').onclick=()=>{$('vPrev').pause();sheet('sVideo',false)};
-$('vSave').onclick=()=>{if(!lastBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=lastName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);toast(isIOS?'Trên iPhone: bấm 📤 Gửi / Chia sẻ → Lưu video để vào Ảnh.':'Đã lưu vào mục Tải xuống của điện thoại.',4500)};
+$('vSave').onclick=async()=>{if(!lastBlob)return;
+  if(isIOS){const f=new File([lastBlob],lastName,{type:lastBlob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){toast('Chọn “Lưu video” để lưu vào Ảnh.',4000);await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(lastBlob);a.download=lastName;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000);toast('Đã tải video về máy (mục Tải xuống / Thư viện).',4500)};
 $('vShare').onclick=async()=>{if(!lastBlob)return;const f=new File([lastBlob],lastName,{type:lastBlob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Video'});else toast('Máy này không chia sẻ trực tiếp được, hãy bấm Lưu video.',3500)}catch(e){}};
 
