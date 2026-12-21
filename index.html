@@ -50,10 +50,11 @@ textarea{min-height:40vh;resize:vertical;line-height:1.6}
 #camLayer{position:absolute;inset:0;display:none;background:#000;overflow:hidden}
 body.camon #camLayer{display:block}
 #frame{position:absolute;overflow:hidden;background:#111;outline:2px solid rgba(255,255,255,.35)}
-#cam{width:100%;height:100%;object-fit:cover;display:block}
-#cam.front{transform:scaleX(-1)}
+#cam{width:100%;height:100%;object-fit:cover;display:block;transform-origin:center}
+#cam.fit{object-fit:contain;background:#000}
 #stageWrap{position:absolute;left:0;right:0;top:0;bottom:0}
-body.camon #stageWrap{height:var(--boxh,40%);background:rgba(0,0,0,var(--boxa,.55))}
+body.camon #stageWrap{height:var(--boxh,40%);background:var(--boxbg,rgba(0,0,0,.55))}
+body.camon.clear #txt{text-shadow:0 0 4px #000,0 2px 6px #000,0 0 2px #000}
 #stage{position:absolute;inset:0;overflow:hidden;touch-action:none}
 #txt{position:absolute;left:0;right:0;top:0;will-change:transform;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
 #txt .w.read{opacity:.4}#txt .w.cur{color:var(--acc)}
@@ -65,7 +66,7 @@ body.hideui .ui{opacity:0;pointer-events:none}
 #topbar button{pointer-events:auto;background:rgba(0,0,0,.55);min-width:48px;font-size:18px}
 #pill{align-self:center;background:rgba(0,0,0,.6);border-radius:20px;padding:4px 12px;font-size:14px;pointer-events:none}
 #bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;background:linear-gradient(transparent,rgba(0,0,0,.8) 40%)}
-#spd{display:flex;flex-direction:column;font-size:12px;color:#ddd}
+#spd{display:flex;flex-direction:column;font-size:12px;color:#ddd;gap:2px}#spd label{margin:0;color:#ddd;font-size:12px}#zoomBox{display:none}body.camon #zoomBox{display:block}
 #spd input{width:100%;accent-color:var(--acc);height:36px}
 #main{width:78px;height:78px;border-radius:50%;padding:0;font-size:28px;background:var(--acc);color:#1b1200;border:4px solid #fff;box-shadow:0 2px 12px #0008}
 body.camon #main{background:var(--red);color:#fff}
@@ -120,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 </div>
 <div class="row" style="margin-bottom:10px"><h2 class="sec" style="flex:1;margin:0">Kịch bản của bạn</h2><button id="bNew" style="flex:none">＋ Kịch bản mới</button></div>
 <div class="list" id="list"></div>
-<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.0.0</p>
+<p class="foot">Phát triển bởi CÔNG TY TNHH CÔNG NGHỆ NAOTECH<br>Tác giả Hà Công Thuận · 0926122123 · Phiên bản 2.1.0</p>
 </div>
 </section>
 
@@ -144,7 +145,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <div id="count"></div>
 <div id="rotHint">↻ Xoay ngang điện thoại để quay khung ngang</div>
 <div id="bottom">
-<label id="spd" class="ui" for="pSpeed" style="margin:0">Tốc độ chữ <b id="pSpeedV"></b><input type="range" id="pSpeed" min="1" max="20" step="1"></label>
+<div id="spd" class="ui"><label for="pSpeed">Tốc độ chữ <b id="pSpeedV"></b><input type="range" id="pSpeed" min="1" max="20" step="1"></label><label for="pZoom" id="zoomBox">Thu phóng <b id="pZoomV">1.0x</b><input type="range" id="pZoom" min="1" max="3" step="0.1" value="1"></label></div>
 <button id="main" aria-label="Bắt đầu">▶</button>
 <div id="side" class="ui"><button id="pFlip" aria-label="Đổi camera trước sau">⟲</button><button id="pSet" aria-label="Cài đặt">⚙</button></div>
 </div>
@@ -163,14 +164,15 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <li>Bấm <b>⚙ → thẻ Video</b> để chọn <b>khung Dọc 9:16</b> (TikTok, Reels), <b>Ngang 16:9</b> (YouTube, Facebook) hoặc <b>Vuông 1:1</b>; chất lượng 720p/1080p; hẹn giờ tự dừng. Khung viền trắng trên màn hình chính là khung của video.</li>
 <li>Bấm <b>nút tròn đỏ</b> để quay: đếm 3‑2‑1 rồi chữ tự chạy. Bấm lại để dừng, xem lại rồi <b>💾 Lưu</b> hoặc <b>📤 Gửi</b>.</li>
 <li>Chữ chỉ hiện để bạn đọc, <b>không bị in vào video</b>. Đọc dòng ngay vạch vàng để mắt luôn gần camera.</li>
-<li>Nút <b>⟲</b>: đổi camera trước/sau. Quay khung ngang thì xoay ngang điện thoại.</li></ul>
+<li>Nút <b>⟲</b>: đổi camera trước/sau. Quay khung ngang thì xoay ngang điện thoại.</li>
+<li>Thanh <b>Thu phóng</b> ở góc dưới: kéo về 1.0x để thấy rộng nhất, kéo lên để zoom sát.</li></ul>
 <h3>3. Chỉ đọc nhắc chữ</h3>
 <ul><li>Bấm <b>📖 Chỉ đọc nhắc chữ</b> → chọn kịch bản → bấm nút <b>▶</b> to ở giữa.</li>
 <li>Khi chữ chạy các nút tự ẩn cho thoáng. <b>Chạm vào chữ</b> để dừng, chạm lần nữa để chạy tiếp. Vuốt lên/xuống để tua.</li>
 <li>Kéo thanh <b>Tốc độ chữ</b> ở góc dưới để chỉnh nhanh/chậm.</li></ul>
 <h3>4. Cài đặt (nút ⚙)</h3>
-<ul><li><b>Chữ:</b> cỡ chữ, giãn dòng, lề, màu, vị trí vạch đọc, đếm ngược.</li>
-<li><b>Video:</b> khung hình, chất lượng, camera, hẹn giờ dừng, kích thước và độ tối khung chữ.</li>
+<ul><li><b>Chữ:</b> cỡ chữ, giãn dòng, lề, màu, vị trí vạch đọc, đếm ngược; khi quay: <b>độ trong suốt nền chữ</b>, màu nền và chiều cao khung chữ.</li>
+<li><b>Video:</b> khung hình, chất lượng, camera, hẹn giờ dừng, lật gương video, <b>Lấp đầy khung</b> hoặc <b>Giữ toàn cảnh</b> (không cắt, có viền đen).</li>
 <li><b>Nâng cao:</b> chữ chạy theo giọng đọc, lật gương (dùng với kính teleprompter), điều khiển từ xa, khôi phục mặc định.</li></ul>
 <h3>5. Chữ chạy theo giọng đọc</h3>
 <ul><li>Bật trong <b>⚙ → Nâng cao</b>. App nghe bạn đọc tiếng Việt và tự cuộn tới đúng chỗ; dừng nói thì chữ dừng.</li>
@@ -182,7 +184,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <ul><li>Kịch bản lưu ngay trong điện thoại, không cần mạng. Xóa dữ liệu trình duyệt sẽ mất, nên giữ bản gốc ở Zalo/ghi chú.</li>
 <li>Máy yếu quay 1080p bị giật thì chọn 720p.</li></ul>
 <h3>Tác giả</h3>
-<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.0.0 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
+<div class="note"><b>Máy Nhắc Chữ Quay Video</b> – phiên bản 2.1.0 (21/12/2026)<br>Phát triển bởi <b>CÔNG TY TNHH CÔNG NGHỆ NAOTECH</b><br>Tác giả: <b>Hà Công Thuận</b><br>Điện thoại / Zalo: <b>0926122123</b> (<a href="tel:0926122123" style="color:var(--acc)">gọi</a>)<br>Ứng dụng tặng miễn phí cho học viên.</div>
 </div>
 </section>
 
@@ -217,8 +219,12 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <label for="oMargin">Lề hai bên: <b id="vMargin"></b></label><input type="range" id="oMargin" min="0" max="25" step="1">
 <label for="oGuideY">Vị trí vạch đọc: <b id="vGuideY"></b></label><input type="range" id="oGuideY" min="10" max="60" step="1">
 <label>Đếm ngược trước khi chạy</label><div class="seg" data-k="count"><button data-v="0">Không</button><button data-v="3">3 giây</button><button data-v="5">5 giây</button></div>
-<div class="row" style="margin-top:6px"><div><label for="oColor">Màu chữ</label><input type="color" id="oColor" style="width:100%;height:48px;border:0;background:none"></div><div><label for="oBg">Màu nền</label><input type="color" id="oBg" style="width:100%;height:48px;border:0;background:none"></div></div>
+<div class="row" style="margin-top:6px"><div><label for="oColor">Màu chữ</label><input type="color" id="oColor" style="width:100%;height:48px;border:0;background:none"></div><div><label for="oBg">Màu nền khi chỉ đọc</label><input type="color" id="oBg" style="width:100%;height:48px;border:0;background:none"></div></div>
 <div class="sw"><span>Hiện vạch đọc</span><input type="checkbox" id="oGuide"></div>
+<label for="oBoxT">Độ trong suốt nền chữ khi quay: <b id="vBoxT"></b></label><input type="range" id="oBoxT" min="0" max="100" step="5">
+<p style="margin:0;color:var(--mute);font-size:13px">0% = nền đặc · 100% = trong suốt hẳn, chỉ còn chữ (chữ tự có viền bóng cho dễ đọc)</p>
+<label for="oBoxC">Màu nền khung chữ khi quay</label><input type="color" id="oBoxC" style="width:100%;height:48px;border:0;background:none">
+<label for="oBoxH">Chiều cao khung chữ khi quay: <b id="vBoxH"></b></label><input type="range" id="oBoxH" min="20" max="100" step="5">
 </div>
 <div class="pane" id="tVid">
 <label>Khung hình video</label><div class="seg" data-k="ratio"><button data-v="9:16">▯ Dọc 9:16<br><small>TikTok, Reels</small></button><button data-v="16:9">▭ Ngang 16:9<br><small>YouTube, Facebook</small></button><button data-v="1:1">□ Vuông 1:1</button></div>
@@ -226,8 +232,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 <label>Camera</label><div class="seg" data-k="facing"><button data-v="user">Camera trước</button><button data-v="environment">Camera sau</button></div>
 <label>Tự dừng quay sau</label><div class="seg" data-k="limit"><button data-v="0">Không</button><button data-v="15">15 giây</button><button data-v="30">30 giây</button><button data-v="60">60 giây</button><button data-v="90">90 giây</button></div>
 <div class="sw"><span>Lật gương video camera trước<small>Tắt: video ra đúng chiều như người xem thấy (chữ trên áo không bị ngược). Bật: giống hình bạn thấy khi quay.</small></span><input type="checkbox" id="oMirrorRec"></div>
-<label for="oBoxH">Chiều cao khung chữ khi quay: <b id="vBoxH"></b></label><input type="range" id="oBoxH" min="20" max="100" step="5">
-<label for="oBoxA">Độ tối nền khung chữ: <b id="vBoxA"></b></label><input type="range" id="oBoxA" min="0" max="90" step="5">
+<label>Cách hiển thị hình camera</label><div class="seg" data-k="fit"><button data-v="cover">Lấp đầy khung<br><small>cắt bớt mép</small></button><button data-v="contain">Giữ toàn cảnh<br><small>có viền đen</small></button></div>
+<p style="margin:6px 0 0;color:var(--mute);font-size:13px">Muốn rộng hay sát hơn: kéo thanh <b>Thu phóng</b> ở góc dưới màn quay.</p>
 </div>
 <div class="pane" id="tAdv">
 <div class="sw"><span>Chữ chạy theo giọng đọc<small>App nghe bạn đọc tiếng Việt và tự cuộn. Cần mạng, tốt nhất trên Android + Chrome.</small></span><input type="checkbox" id="oVoice"></div>
@@ -270,8 +276,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:34px}
 {
 const $=i=>document.getElementById(i);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={speed:6,size:44,lh:1.5,margin:6,guideY:30,count:3,color:'#ffffff',bg:'#000000',mirror:false,flipV:false,guide:true,boxH:40,boxA:55,ratio:'9:16',q:1080,facing:'user',limit:0,voice:false,mirrorRec:false};
-let S=Object.assign({},DEF,LS.get('mnc_set',{}));
+const DEF={speed:6,size:44,lh:1.5,margin:6,guideY:30,count:3,color:'#ffffff',bg:'#000000',mirror:false,flipV:false,guide:true,boxH:40,ratio:'9:16',q:1080,facing:'user',limit:0,voice:false,mirrorRec:false,boxT:45,boxC:'#000000',fit:'cover',zoom:1};
+const S0=LS.get('mnc_set',{});if(S0.boxA!==undefined&&S0.boxT===undefined)S0.boxT=100-S0.boxA;delete S0.boxA;
+let S=Object.assign({},DEF,S0);
 const saveS=()=>LS.set('mnc_set',S);
 let scripts=LS.get('mnc_scripts',null);
 if(!scripts){scripts=[{id:'mau',title:'Kịch bản mẫu – thử ngay',text:'Xin chào các bạn!\nHôm nay mình sẽ chia sẻ ba bí quyết giúp bạn nói trước ống kính tự tin hơn.\nThứ nhất, hãy viết kịch bản ngắn gọn, mỗi câu một ý.\nThứ hai, nhìn thẳng vào camera và mỉm cười.\nThứ ba, đọc chậm rãi, ngắt nghỉ đúng chỗ.\nNếu thấy hữu ích, hãy theo dõi kênh để xem thêm nhiều video nhé. Cảm ơn các bạn!',t:Date.now()}];LS.set('mnc_scripts',scripts)}
@@ -347,7 +354,8 @@ function applySet(){
   stage.style.background=camMode?'transparent':S.bg;
   stage.style.transform=`scale(${S.mirror?-1:1},${S.flipV?-1:1})`;
   $('guide').style.display=S.guide?'block':'none';
-  document.body.style.setProperty('--boxh',S.boxH+'%');document.body.style.setProperty('--boxa',S.boxA/100);
+  document.body.style.setProperty('--boxh',S.boxH+'%');{const h=S.boxC.replace('#',''),n=parseInt(h,16);document.body.style.setProperty('--boxbg',`rgba(${n>>16&255},${n>>8&255},${n&255},${(1-S.boxT/100).toFixed(2)})`)}
+  document.body.classList.toggle('clear',S.boxT>=50);camView();
   $('pSpeed').value=S.speed;$('pSpeedV').textContent=S.speed;
   fitFrame();layout();pill();
 }
@@ -413,7 +421,7 @@ $('pSpeed').addEventListener('input',e=>{speed(+e.target.value,true);uiShow()});
 $('pTop').onclick=toTop;$('pExit').onclick=exitPrompt;
 $('pSet').onclick=()=>{fillSet();sheet('sSet',true);clearTimeout(hideT);document.body.classList.remove('hideui')};
 $('sClose').onclick=()=>sheet('sSet',false);
-$('pFlip').onclick=async()=>{if(recOn||starting||camBusy)return;S.facing=S.facing==='user'?'environment':'user';saveS();camOff(true);await camOn();toast(S.facing==='user'?'Camera trước':'Camera sau',1200)};
+$('pFlip').onclick=async()=>{if(recOn||starting||camBusy)return;S.facing=S.facing==='user'?'environment':'user';S.zoom=1;saveS();camOff(true);await camOn();toast(S.facing==='user'?'Camera trước':'Camera sau',1200)};
 
 /* phím bluetooth */
 addEventListener('keydown',e=>{
@@ -431,18 +439,18 @@ addEventListener('keydown',e=>{
 });
 
 /* ===== CÀI ĐẶT ===== */
-const F={oSpeed:['speed',v=>v,''],oSize:['size',v=>v,'px'],oLh:['lh',v=>(+v).toFixed(1),''],oMargin:['margin',v=>v,'%'],oGuideY:['guideY',v=>v,'%'],oBoxH:['boxH',v=>v,'%'],oBoxA:['boxA',v=>v,'%']};
+const F={oSpeed:['speed',v=>v,''],oSize:['size',v=>v,'px'],oLh:['lh',v=>(+v).toFixed(1),''],oMargin:['margin',v=>v,'%'],oGuideY:['guideY',v=>v,'%'],oBoxH:['boxH',v=>v,'%'],oBoxT:['boxT',v=>v,'%']};
 function fillSet(){for(const id in F){const[k,f,u]=F[id];$(id).value=S[k];$('v'+id.slice(1)).textContent=f(S[k])+u}
   document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',String(S[g.dataset.k])===b.dataset.v)));
-  $('oColor').value=S.color;$('oBg').value=S.bg;$('oMirror').checked=S.mirror;$('oFlipV').checked=S.flipV;$('oGuide').checked=S.guide;$('oMirrorRec').checked=S.mirrorRec;$('oVoice').checked=S.voice}
+  $('oColor').value=S.color;$('oBoxC').value=S.boxC;$('oBg').value=S.bg;$('oMirror').checked=S.mirror;$('oFlipV').checked=S.flipV;$('oGuide').checked=S.guide;$('oMirrorRec').checked=S.mirrorRec;$('oVoice').checked=S.voice}
 for(const id in F)$(id).addEventListener('input',e=>{const[k,f,u]=F[id];S[k]=+e.target.value;$('v'+id.slice(1)).textContent=f(S[k])+u;saveS();applySet()});
-[['oColor','color'],['oBg','bg']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=e.target.value;saveS();applySet()}));
+[['oColor','color'],['oBg','bg'],['oBoxC','boxC']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=e.target.value;saveS();applySet()}));
 [['oMirror','mirror'],['oFlipV','flipV'],['oGuide','guide'],['oMirrorRec','mirrorRec']].forEach(([id,k])=>$(id).addEventListener('change',e=>{S[k]=e.target.checked;saveS();applySet()}));
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('sel',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab))});
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;
-  if((recOn||starting||counting)&&['ratio','q','facing'].includes(k)){toast('Dừng quay rồi mới đổi được.');return}
+  if((recOn||starting||counting)&&['ratio','q','facing','fit'].includes(k)){toast('Dừng quay rồi mới đổi được.');return}
   if(camBusy&&['q','facing'].includes(k)){toast('Camera đang mở, đợi một chút rồi chọn lại.');return}
-  const v=b.dataset.v;S[k]=/^\d+$/.test(v)?+v:v;saveS();fillSet();applySet();
+  const v=b.dataset.v;S[k]=/^\d+$/.test(v)?+v:v;if(k==='facing')S.zoom=1;saveS();fillSet();applySet();
   if(camMode&&(k==='facing'||k==='q')&&stream){camOff(true);await camOn()}}));
 $('oVoice').addEventListener('change',e=>{
   if(e.target.checked){if(!SR){e.target.checked=false;toast('Máy/trình duyệt này chưa hỗ trợ nghe giọng nói. Hãy dùng Chrome trên Android.',4000);return}
@@ -496,22 +504,32 @@ function fitFrame(){
 async function camOn(){
   if(!navigator.mediaDevices?.getUserMedia){toast('Trình duyệt này không mở được camera.',3500);return false}
   if(camBusy)return false;camBusy=true;const ep=epoch;let s;
-  const[W,H]=outDims();const big=Math.max(W,H),small=Math.min(W,H);
-  const[ra,rb]=ratioWH(),port=ra<rb;
-  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.facing},width:{ideal:port?small:big},height:{ideal:port?big:small},aspectRatio:{ideal:ra/rb},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}})}
+  const port=innerHeight>innerWidth,L=S.q>=1080?1920:1280,Sh=S.q>=1080?1440:960;
+  try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.facing},width:{ideal:port?Sh:L},height:{ideal:port?L:Sh},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true}})}
   catch(e){toast('Chưa có quyền Camera/Micro. Hãy cho phép trong cài đặt trình duyệt.',4000);return false}
   finally{camBusy=false}
   if(ep!==epoch||!inPrompt()||!camMode||stream){s.getTracks().forEach(t=>t.stop());return !!stream}
   s.getVideoTracks().forEach(t=>t.onended=()=>{if(recOn){recStop();toast('Camera bị ngắt nên đã dừng quay.',4000)}});
-  stream=s;const v=$('cam');v.srcObject=stream;v.classList.toggle('front',S.facing==='user');
-  applySet();return true;
+  stream=s;const v=$('cam');v.srcObject=stream;
+  setupZoom();applySet();return true;
 }
 function camOff(keepMode){stopDraw();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').srcObject=null;if(!keepMode)$('rotHint').style.display='none'}
 function pickMime(){const l=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(const m of l){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return''}
+/* thu phóng: zoom thật của camera nếu máy hỗ trợ, không thì zoom bằng cắt hình */
+let hwZoom=null;
+const dz=()=>hwZoom?1:Math.max(1,S.zoom);
+function camView(){const v=$('cam');if(!v)return;v.classList.toggle('fit',S.fit==='contain');v.style.transform=`${S.facing==='user'?'scaleX(-1) ':''}scale(${dz()})`;$('pZoomV').textContent=(+S.zoom).toFixed(1)+'x'}
+function setupZoom(){hwZoom=null;const z=$('pZoom');let lo=1,hi=3,st=0.1;
+  try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};if(c.zoom&&c.zoom.max>c.zoom.min){hwZoom=t;lo=c.zoom.min;hi=Math.min(c.zoom.max,8);st=c.zoom.step||0.1}}catch(e){}
+  z.min=lo;z.max=hi;z.step=st;S.zoom=Math.min(hi,Math.max(lo,S.zoom));z.value=S.zoom;applyZoom()}
+function applyZoom(){if(hwZoom){const t=hwZoom;try{t.applyConstraints({advanced:[{zoom:+S.zoom}]}).catch(()=>{if(hwZoom===t){hwZoom=null;const z=$('pZoom');z.min=1;z.max=3;z.step=0.1;S.zoom=Math.min(3,Math.max(1,S.zoom));z.value=S.zoom;camView()}})}catch(e){hwZoom=null}}camView()}
+$('pZoom').addEventListener('input',e=>{S.zoom=+e.target.value;saveS();applyZoom();uiShow()});
 function startDraw(){
   const cv=$('cv'),[W,H]=outDims();cv.width=W;cv.height=H;const ctx=cv.getContext('2d'),v=$('cam');
   if(S.mirrorRec&&S.facing==='user')ctx.setTransform(-1,0,0,1,W,0);
-  const step=()=>{const vw=v.videoWidth,vh=v.videoHeight;if(vw&&vh){const s=Math.max(W/vw,H/vh),sw=W/s,sh=H/s;ctx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H)}};
+  const step=()=>{const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return;const z=dz();
+    if(S.fit==='contain'){const s=Math.min(W/vw,H/vh)*z;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const dw=vw*s,dh=vh*s;ctx.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh)}
+    else{const s=Math.max(W/vw,H/vh)*z,sw=W/s,sh=H/s;ctx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H)}};
   step();drawH=setInterval(step,1000/30);
   cvStream=cv.captureStream(30);
   return new MediaStream([...cvStream.getVideoTracks(),...stream.getAudioTracks()]);
