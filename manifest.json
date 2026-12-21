@@ -1,0 +1,16 @@
+{
+  "name": "Máy Nhắc Chữ Quay Video – NAOTECH",
+  "short_name": "Nhắc Chữ",
+  "description": "Máy nhắc chữ: chữ tự cuộn, quay video kèm chữ, cuộn theo giọng nói, điều khiển từ xa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1d26",
+  "theme_color": "#0b1d26",
+  "lang": "vi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
